@@ -1,0 +1,562 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Radiance & Glow Face Oil - Are-zōu</title>
+    <!-- Load Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        /* Custom styles for appearance */
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+        .font-serif {
+            font-family: ui-serif, Georgia, Cambria, "Times New Roman", Times, serif;
+        }
+        /* Fix for scrollbar on small screens for thumbnail gallery */
+        .flex.space-x-3.overflow-x-auto::-webkit-scrollbar {
+            height: 4px;
+        }
+        .flex.space-x-3.overflow-x-auto::-webkit-scrollbar-thumb {
+            background: #d1d5db;
+            border-radius: 2px;
+        }
+        /* Utility for animation mimicking React transition group */
+        .fade-in {
+            animation: fadeIn 0.3s ease-in-out;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(5px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+    </style>
+</head>
+<body class="bg-white text-gray-800">
+
+    <!-- Header/Navigation is rendered here -->
+    <div id="header-root"></div>
+
+    <!-- Main Product Page Content -->
+    <main id="main-content" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10"></main>
+
+    <!-- Footer is rendered here -->
+    <div id="footer-root"></div>
+
+    <script>
+        // --- 1. STATIC DATA MODEL (with ingredients/directions added to fix errors) ---
+        const PRODUCT_DATA = {
+            name: 'Radiance & Glow Face Oil',
+            brand: 'Are-zōuBy Ishita Saxena',
+            rating: 4.8,
+            reviewCount: 262,
+            soldThisMonth: 280,
+            basePrice: 1999,
+            sizes: [
+                { label: '30ml', price: 1999 },
+                { label: '50ml', price: 2999 },
+                { label: '100ml', price: 4999 }
+            ],
+            images: [
+                "https://images.unsplash.com/photo-1601049541289-9b1b7bbbfe19?q=80&w=800&auto=format&fit=crop", 
+                "https://images.unsplash.com/photo-1643747238009-6863ea63e78d?w=600&auto=format&fit=crop&q=60&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxzZWFyY2h8Mnx8Y2V0YXBoaWx8ZW58MHx8MHx8fDA%3D",
+                "https://images.unsplash.com/photo-1620916566398-39f1143ab7be?w=600&auto=format&fit=crop&q=60&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxzZWFyY2h8MTB8fHNraW4lMjBjcmVhbXxlbnwwfHwwfHx8MA%3D%3D",
+            ],
+            description: {
+                about: "Our radiance and glow face oil is carefully crafted to add extra glow to the skin while providing a nourishing and indulgent experience. Harnessing the power of Bergamot essential oil, known for skin health-boosting properties, our glow serum is a potent solution that promotes relaxation and harmony. This therapeutic aromatherapy-inspired face oil is personally crafted by our founder Ishita Saxena to help women navigate their skin's transformation across different life stages. Whether you're experiencing the hormonal changes of pregnancy, the transitions of perimenopause, or the natural aging process, our ritual is designed to restore skin's natural luminosity.",
+                benefits: [
+                    'Reduces dullness and improves skin tone',
+                    'Controls blemishes and gives flawless glow',
+                    'Nourishes and hydrates all skin types',
+                    'Fades dark spots and promotes youthful complexion',
+                    'Brightens complexion with bergamot extract',
+                    'Suitable for all skin types including sensitive skin'
+                ],
+                special: "Our natural glow serum combines the potency of bergamot essential oil with a blend of other high-quality ingredients, carefully selected to enhance its effectiveness. These ingredients work together synergistically to improve skin tone, fade dark spots, and promote a youthful complexion. Our blend of 7 oils target different concerns and deeply nourish the skin, leaving it healthy and radiant."
+            },
+            // FIX: Added missing properties for Ingredients and Directions tabs
+            ingredients: "Caprylic/Capric Triglyceride, Simmondsia Chinensis (Jojoba) Seed Oil, Rosa Canina (Rosehip) Fruit Oil, Citrus Bergamia (Bergamot) Peel Oil, Tocopherol (Vitamin E), Prunus Amygdalus Dulcis (Sweet Almond) Oil. 100% natural and vegan.",
+            directions: "Apply 3-4 drops to clean face and neck in the evening after cleansing and toning. Gently massage in upward strokes. Can be used in the morning for extra glow.",
+            reviews: {
+                analytics: [
+                    { rating: 5, count: 187, percent: 71 },
+                    { rating: 4, count: 45, percent: 17 },
+                    { rating: 3, count: 18, percent: 7 },
+                    { rating: 2, count: 8, percent: 3 },
+                    { rating: 1, count: 4, percent: 2 },
+                ],
+                list: [
+                    { id: 1, name: 'Priya S.', tag: 'Top Reviewer', rating: 5, time: '2 months ago', title: 'Amazing glow and radiance!', content: "Just received this yesterday and I'm blown away! The Radiance & Glow Face Oil has this amazing...", verified: true, brandLiked: true, likes: 2 },
+                    { id: 2, name: 'Ananya S.', tag: 'Frequent Buyer', rating: 5, time: '2 months ago', title: 'Love at first application ❤️', content: "OMG! This face oil is everything I wanted. Got it 3 days back and have been using it daily. Gets so...", verified: true, brandLiked: false, likes: 5 },
+                    { id: 3, name: 'Meera A.', tag: '', rating: 4, time: '2 months ago', title: 'Great quality, fast shipping', content: "Ordered this last week and received it in just 2 days! The Radiance & Glow Face Oil has a very...", verified: true, brandLiked: false, likes: 3 },
+                    { id: 4, name: 'Divya I.', tag: '', rating: 5, time: '1 year ago', title: 'Authentic luxury skincare at its finest!', content: "Amazing experience! This face oil has incredible notes of bergamot and natural oils. Fast delivery...", verified: true, brandLiked: false, likes: 12 },
+                    { id: 5, name: 'Arjun P.', tag: '', rating: 5, time: '1 year ago', title: 'Good but could be more moisturizing', content: "Nice face oil overall. The bergamot scent is pleasant and the texture absorbs well, but I wish the...", verified: true, brandLiked: false, likes: 8 },
+                    { id: 6, name: 'Sneha G.', tag: '', rating: 5, time: '1 year ago', title: 'Like a spa treatment at home!', content: "This site has an amazing collection! This face oil transports me to a luxury spa experience. The...", verified: true, brandLiked: false, likes: 15 },
+                ]
+            }
+        };
+
+        // --- 2. STATE MANAGEMENT & RENDER FUNCTION ---
+        let state = {
+            activeTab: 'Description',
+            selectedSize: '30ml',
+            quantity: 1,
+            mainImage: PRODUCT_DATA.images[0]
+        };
+        
+        // Timeout ID for hiding the notification
+        let notificationTimeout;
+
+        // Helper function to display temporary messages
+        function showNotification(message) {
+            const banner = document.getElementById('notification-banner');
+            if (!banner) return;
+            
+            // Clear existing timeout
+            clearTimeout(notificationTimeout);
+
+            banner.textContent = message;
+            banner.classList.remove('opacity-0', 'invisible');
+            banner.classList.add('opacity-100', 'visible');
+
+            // Hide after 3 seconds
+            notificationTimeout = setTimeout(() => {
+                banner.classList.remove('opacity-100', 'visible');
+                banner.classList.add('opacity-0', 'invisible');
+            }, 3000);
+        }
+
+        // Rerender the entire app on state change (simplified for one-file app)
+        function setState(newState) {
+            state = { ...state, ...newState };
+            render();
+        }
+
+        // --- 3. HELPER FUNCTIONS & TEMPLATES ---
+
+        // Helper to create star SVG HTML
+        function StarRating(rating, size = 'w-4 h-4') {
+            const roundedRating = Math.round(rating);
+            let starsHtml = '';
+            for (let i = 0; i < 5; i++) {
+                const color = i < roundedRating ? 'text-yellow-500' : 'text-gray-300';
+                starsHtml += `
+                    <svg class="${size} ${color} fill-current" viewBox="0 0 24 24">
+                        <path d="M12 17.27L18.18 21L16.54 13.97L22 9.24L14.81 8.63L12 2L9.19 8.63L2 9.24L7.46 13.97L5.82 21L12 17.27Z"/>
+                    </svg>
+                `;
+            }
+            return `<div class="flex">${starsHtml}</div>`;
+        }
+
+        // Helper to create Verified Icon HTML
+        function VerifiedIcon() {
+            return `
+                <svg class="w-3 h-3 text-green-600 mr-1" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="3">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+                </svg>
+            `;
+        }
+
+        // Helper to render a single Review Card
+        function ReviewCard(review) {
+            return `
+                <div class="p-6 border border-gray-100 rounded-lg hover:shadow-lg transition-shadow duration-300">
+                    <div class="flex justify-between items-start mb-4">
+                        <div class="flex items-center space-x-3">
+                            <div class="w-10 h-10 bg-gray-200 rounded-full flex items-center justify-center font-bold text-gray-600">
+                                ${review.name.charAt(0)}
+                            </div>
+                            <div>
+                                <p class="font-bold text-gray-900 text-sm">${review.name}</p>
+                                ${review.verified ? `
+                                    <div class="flex items-center text-xs text-green-600 font-medium">
+                                        ${VerifiedIcon()} Verified Purchase
+                                    </div>
+                                ` : ''}
+                            </div>
+                        </div>
+                        <div class="text-xs text-gray-400">${review.time}</div>
+                    </div>
+
+                    <div class="flex text-yellow-500 mb-2">
+                        ${StarRating(review.rating, 'w-3 h-3')}
+                    </div>
+
+                    <h3 class="font-bold text-gray-900 mb-1">${review.title}</h3>
+                    <p class="text-gray-600 text-sm leading-relaxed mb-4">"${review.content}"</p>
+
+                    <div class="flex items-center justify-between pt-4 border-t border-gray-50">
+                        <div class="flex space-x-2">
+                            ${review.brandLiked ? `
+                                <span class="px-2 py-1 bg-pink-50 text-pink-700 text-[10px] font-bold uppercase tracking-wide rounded">
+                                    ❤️ Brand Liked
+                                </span>
+                            ` : ''}
+                        </div>
+                        <button class="text-gray-400 hover:text-gray-900 text-xs flex items-center">
+                            Helpful? (${review.likes})
+                        </button>
+                    </div>
+                </div>
+            `;
+        }
+
+
+        // --- 4. CORE RENDER FUNCTIONS ---
+
+        function renderHeader() {
+            const headerRoot = document.getElementById('header-root');
+            headerRoot.innerHTML = `
+                <!-- Top Bar: Free Shipping -->
+                <div class="bg-gray-900 text-white text-xs text-center py-2 tracking-wide uppercase">
+                    <p>Free sample with every order! Free Shipping on Orders Above ₹1000</p>
+                </div>
+                <!-- Main Nav -->
+                <header class="sticky top-0 z-20 bg-white/95 backdrop-blur-sm shadow-sm border-b border-gray-100">
+                    <div class="container mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-4 flex justify-between items-center">
+                        <div class="text-2xl font-serif font-bold text-gray-900 tracking-wider">
+                            Are-zōu
+                        </div>
+                        <nav class="hidden sm:flex space-x-8 text-sm font-medium tracking-widest uppercase">
+                            <a href="#" class="hover:text-pink-600 transition-colors">SHOP</a>
+                            <a href="#" class="hover:text-pink-600 transition-colors">RESOURCES</a>
+                            <a href="#" class="hover:text-pink-600 transition-colors">ABOUT US</a>
+                        </nav>
+                        <div class="flex space-x-4">
+                           <!-- Placeholder for Cart/Search Icons -->
+                           <button class="p-1 hover:bg-gray-100 rounded-full">
+                             <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path></svg>
+                           </button>
+                           <button class="p-1 hover:bg-gray-100 rounded-full relative">
+                             <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z"></path></svg>
+                             <span class="absolute top-1 right-1 w-2 h-2 bg-red-500 rounded-full"></span>
+                           </button>
+                        </div>
+                    </div>
+                </header>
+                <!-- Notification Banner (FIX: Added to replace alert()) -->
+                <div id="notification-banner" class="fixed top-0 left-1/2 -translate-x-1/2 mt-16 bg-green-600 text-white px-6 py-3 rounded-lg shadow-xl z-50 transition-all duration-300 ease-in-out opacity-0 invisible text-sm font-medium">
+                    <!-- Message goes here -->
+                </div>
+            `;
+        }
+
+        function renderFooter() {
+            const footerRoot = document.getElementById('footer-root');
+            footerRoot.innerHTML = `
+                <footer class="bg-gray-900 text-white py-12 mt-20">
+                    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 grid grid-cols-2 md:grid-cols-4 gap-8 text-sm">
+                        <div>
+                            <h4 class="font-bold mb-3 text-lg">Are-zōu</h4>
+                            <p class="text-gray-400">Natural and Ayurvedic Skincare curated by Ishita Saxena.</p>
+                        </div>
+                        <div>
+                            <h4 class="font-bold mb-3 uppercase tracking-wider">Shop</h4>
+                            <ul class="space-y-2 text-gray-400">
+                                <li><a href="#" class="hover:text-white transition-colors">Face Oils</a></li>
+                                <li><a href="#" class="hover:text-white transition-colors">Body Care</a></li>
+                                <li><a href="#" class="hover:text-white transition-colors">Bundles</a></li>
+                            </ul>
+                        </div>
+                        <div>
+                            <h4 class="font-bold mb-3 uppercase tracking-wider">About</h4>
+                            <ul class="space-y-2 text-gray-400">
+                                <li><a href="#" class="hover:text-white transition-colors">Our Story</a></li>
+                                <li><a href="#" class="hover:text-white transition-colors">Contact Us</a></li>
+                                <li><a href="#" class="hover:text-white transition-colors">FAQs</a></li>
+                            </ul>
+                        </div>
+                        <div>
+                            <h4 class="font-bold mb-3 uppercase tracking-wider">Connect</h4>
+                            <p class="text-gray-400">Sign up for exclusive offers and updates.</p>
+                            <input type="email" placeholder="Enter email" class="mt-3 w-full p-2 border border-gray-700 bg-gray-800 text-white rounded focus:ring-pink-600 focus:border-pink-600" />
+                        </div>
+                    </div>
+                    <div class="max-w-7xl mx-auto px-4 mt-10 pt-6 border-t border-gray-800 text-center text-xs text-gray-500">
+                        © 2025 Arezou Replica. All Rights Reserved.
+                    </div>
+                </footer>
+            `;
+        }
+
+        function renderProductDetails() {
+            const mainContent = document.getElementById('main-content');
+            
+            // Calculate current price based on state
+            const currentSizeData = PRODUCT_DATA.sizes.find(s => s.label === state.selectedSize);
+            const currentPrice = currentSizeData ? currentSizeData.price : PRODUCT_DATA.basePrice;
+            
+            // Build tab content dynamically
+            let tabContentHTML = '';
+            if (state.activeTab === 'Description') {
+                const benefitsList = PRODUCT_DATA.description.benefits.map(benefit => `<li>${benefit}</li>`).join('');
+                tabContentHTML = `
+                    <div class="fade-in">
+                        <p class="mb-4">${PRODUCT_DATA.description.about}</p>
+                        <h4 class="font-bold text-gray-900 mb-2">Key Benefits</h4>
+                        <ul class="list-disc pl-5 space-y-1">
+                            ${benefitsList}
+                        </ul>
+                    </div>
+                `;
+            } else if (state.activeTab === 'Ingredients') {
+                tabContentHTML = `<p class="fade-in">${PRODUCT_DATA.ingredients}</p>`;
+            } else if (state.activeTab === 'Directions') {
+                tabContentHTML = `<p class="fade-in">${PRODUCT_DATA.directions}</p>`;
+            }
+
+            // Build size selector buttons
+            const sizeButtonsHTML = PRODUCT_DATA.sizes.map(({ label }) => {
+                const isActive = state.selectedSize === label;
+                return `
+                    <button
+                        data-size="${label}"
+                        class="px-6 py-2 text-sm border transition-all rounded 
+                        ${isActive ? 'border-black bg-black text-white shadow-md' : 'border-gray-300 text-gray-600 hover:border-gray-800'}"
+                    >
+                        ${label}
+                    </button>
+                `;
+            }).join('');
+
+            // Build tab buttons
+            const tabButtonsHTML = ['Description', 'Ingredients', 'Directions'].map(tab => {
+                const isActive = state.activeTab === tab;
+                return `
+                    <button
+                        data-tab="${tab}"
+                        class="text-sm font-medium uppercase tracking-wider pb-2 transition-colors relative 
+                        ${isActive ? 'text-black' : 'text-gray-400 hover:text-gray-600'}"
+                    >
+                        ${tab}
+                        ${isActive ? '<span class="absolute bottom-0 left-0 w-full h-0.5 bg-pink-600"></span>' : ''}
+                    </button>
+                `;
+            }).join('');
+
+            // Build Review Analytics
+            const reviewAnalyticsHTML = PRODUCT_DATA.reviews.analytics.map((row) => `
+                <div class="flex items-center text-xs">
+                    <span class="w-12 font-medium">${row.rating} Stars</span>
+                    <div class="flex-1 h-2 bg-gray-200 rounded-full mx-3 overflow-hidden">
+                        <div class="h-full bg-pink-600 rounded-full" style="width: ${row.percent}%;"></div>
+                    </div>
+                    <span class="w-8 text-right text-gray-500 font-medium">${row.percent}%</span>
+                </div>
+            `).join('');
+
+            // Build Reviews List
+            const reviewsListHTML = PRODUCT_DATA.reviews.list.map(review => ReviewCard(review)).join('');
+            
+            mainContent.innerHTML = `
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-12 lg:gap-16">
+                    
+                    <!-- LEFT: IMAGE GALLERY -->
+                    <div class="space-y-4">
+                        <div class="aspect-[4/5] bg-gray-100 rounded-lg overflow-hidden relative shadow-lg">
+                            <img id="main-product-image" src="${state.mainImage}" alt="Product Main" class="w-full h-full object-cover" />
+                        </div>
+                        <!-- Thumbnails -->
+                        <div id="thumbnail-gallery" class="flex space-x-3 overflow-x-auto pb-2">
+                            ${PRODUCT_DATA.images.map((img, idx) => `
+                                <button 
+                                    data-img="${img}"
+                                    class="w-20 h-24 shrink-0 border rounded-md overflow-hidden transition-all ${state.mainImage === img ? 'ring-2 ring-black border-black' : 'border-gray-200 hover:border-gray-800'}"
+                                >
+                                    <img src="${img}" alt="Thumbnail ${idx}" class="w-full h-full object-cover" />
+                                </button>
+                            `).join('')}
+                        </div>
+                    </div>
+
+                    <!-- RIGHT: PRODUCT DETAILS -->
+                    <div class="flex flex-col">
+                        <div class="mb-2">
+                            <h1 class="text-3xl font-serif font-medium text-gray-900">${PRODUCT_DATA.name}</h1>
+                            <p class="text-sm text-gray-500 mt-1 uppercase tracking-wide">${PRODUCT_DATA.brand.replace('Are-zōuBy ', '')}</p>
+                        </div>
+
+                        <!-- Ratings and Stats -->
+                        <div class="flex items-center space-x-4 mb-6">
+                            ${StarRating(PRODUCT_DATA.rating, 'w-4 h-4')}
+                            <span class="text-sm text-gray-500 underline decoration-gray-300 underline-offset-4">${PRODUCT_DATA.reviewCount} Reviews</span>
+                            <span class="text-xs bg-red-50 text-red-600 px-2 py-1 rounded-full font-medium">
+                                🔥 ${PRODUCT_DATA.soldThisMonth} Sold This Month
+                            </span>
+                        </div>
+
+                        <div class="text-3xl font-bold text-gray-900 mb-8">₹${currentPrice.toLocaleString('en-IN')}</div>
+
+                        <!-- Size Selector -->
+                        <div class="mb-6">
+                            <p class="text-xs font-bold uppercase tracking-wider text-gray-900 mb-3">Size</p>
+                            <div id="size-selector" class="flex space-x-3">
+                                ${sizeButtonsHTML}
+                            </div>
+                        </div>
+
+                        <!-- Quantity & Add to Cart -->
+                        <div class="flex space-x-4 mb-6 h-12">
+                            <div class="flex border border-gray-300 w-32 rounded">
+                                <button id="decrement-quantity" class="w-10 hover:bg-gray-100 rounded-l transition-colors text-lg font-medium">-</button>
+                                <div id="quantity-display" class="flex-1 flex items-center justify-center font-medium">${state.quantity}</div>
+                                <button id="increment-quantity" class="w-10 hover:bg-gray-100 rounded-r transition-colors text-lg font-medium">+</button>
+                            </div>
+                            <button 
+                                id="add-to-cart"
+                                class="flex-1 bg-pink-600 text-white font-medium uppercase tracking-widest hover:bg-pink-700 transition-colors shadow-lg rounded"
+                            >
+                                Add to Cart
+                            </button>
+                        </div>
+                        
+                        <button class="w-full bg-yellow-400 text-black font-bold uppercase tracking-widest py-3 mb-8 hover:bg-yellow-500 transition-colors shadow-md rounded">
+                            Buy Now
+                        </button>
+
+                        <!-- Trust Badges -->
+                        <div class="bg-gray-50 p-4 rounded-lg border border-gray-100 text-sm text-gray-600 space-y-2 mb-8">
+                            <div class="flex items-center justify-between">
+                                <span>Secure Checkout With</span>
+                                <div class="flex space-x-2 grayscale opacity-60">
+                                    <!-- Placeholder Payment Icons -->
+                                    <div class="h-5 w-8 bg-gray-300 rounded text-xs flex items-center justify-center">VISA</div> 
+                                    <div class="h-5 w-8 bg-gray-300 rounded text-xs flex items-center justify-center">MC</div> 
+                                    <div class="h-5 w-8 bg-gray-300 rounded text-xs flex items-center justify-center">AMEX</div>
+                                    <div class="h-5 w-8 bg-gray-300 rounded text-xs flex items-center justify-center">Pay</div> 
+                                </div>
+                            </div>
+                            <p class="text-xs">Order within <span class="font-bold text-black">12 Hours</span> for dispatch today.</p>
+                        </div>
+
+                        <!-- Accordion / Tabs -->
+                        <div class="border-t border-gray-200 pt-6">
+                            <div id="tab-selector" class="flex space-x-8 border-b border-gray-200 pb-2 mb-4">
+                                ${tabButtonsHTML}
+                            </div>
+                            
+                            <div class="text-gray-600 text-sm leading-relaxed min-h-[150px]">
+                                ${tabContentHTML}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- --- REVIEWS SECTION --- -->
+                <div class="mt-24 border-t border-gray-200 pt-16">
+                    <h2 class="text-3xl font-serif font-bold text-center mb-12">Customer Reviews (${PRODUCT_DATA.reviewCount})</h2>
+                    
+                    <div class="grid grid-cols-1 lg:grid-cols-3 gap-12">
+                        
+                        <!-- Analytics Column -->
+                        <div class="lg:col-span-1 bg-gray-50 p-8 rounded-xl h-fit">
+                            <div class="text-center mb-6">
+                                <span class="text-6xl font-bold text-gray-900">${PRODUCT_DATA.rating}</span>
+                                <div class="flex justify-center text-yellow-500 my-2">
+                                   ${StarRating(PRODUCT_DATA.rating, 'w-6 h-6')}
+                                </div>
+                                <p class="text-sm text-gray-500">Based on ${PRODUCT_DATA.reviewCount} Reviews</p>
+                            </div>
+
+                            <div class="space-y-3">
+                                ${reviewAnalyticsHTML}
+                            </div>
+                            
+                            <button class="w-full mt-8 py-3 border border-pink-600 text-pink-600 font-bold uppercase tracking-widest hover:bg-pink-50 transition-all rounded">
+                                Write a Review
+                            </button>
+                        </div>
+
+                        <!-- Reviews List Column -->
+                        <div class="lg:col-span-2 space-y-6">
+                            <div class="flex justify-between items-center pb-4 border-b border-gray-100">
+                                <p class="font-bold text-lg">Most Recent Reviews (1-${PRODUCT_DATA.reviews.list.length})</p>
+                                <select class="border-none text-sm font-medium focus:ring-0 cursor-pointer p-2 rounded border border-gray-200">
+                                    <option>Sort by: Recent</option>
+                                    <option>Sort by: Highest Rated</option>
+                                    <option>Sort by: Helpful</option>
+                                </select>
+                            </div>
+
+                            ${reviewsListHTML}
+                            
+                            <div class="pt-8 text-center">
+                                <button class="px-8 py-3 bg-gray-100 text-gray-900 text-sm font-bold uppercase tracking-widest hover:bg-gray-200 transition-colors rounded">
+                                    Load More Reviews
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `;
+            
+            // Reattach event listeners after innerHTML is set
+            attachEventListeners();
+        }
+        
+        function attachEventListeners() {
+            // --- Handlers ---
+            
+            // Quantity buttons
+            document.getElementById('decrement-quantity').onclick = () => {
+                setState({ quantity: Math.max(1, state.quantity - 1) });
+            };
+            document.getElementById('increment-quantity').onclick = () => {
+                setState({ quantity: state.quantity + 1 });
+            };
+
+            // Add to Cart
+            document.getElementById('add-to-cart').onclick = () => {
+                const currentSizeData = PRODUCT_DATA.sizes.find(s => s.label === state.selectedSize);
+                const currentPrice = currentSizeData ? currentSizeData.price : PRODUCT_DATA.basePrice;
+
+                const selectedConfiguration = {
+                    product: PRODUCT_DATA.name,
+                    size: state.selectedSize,
+                    quantity: state.quantity,
+                    price: currentPrice
+                };
+                console.log('Adding to Cart:', selectedConfiguration);
+                
+                // FIX: Replaced alert() with custom notification
+                showNotification(`🛒 Added ${state.quantity} x ${PRODUCT_DATA.name} (${state.selectedSize}) to cart!`);
+            };
+
+            // Size selector
+            document.getElementById('size-selector').querySelectorAll('button').forEach(button => {
+                button.onclick = (e) => {
+                    const size = e.currentTarget.getAttribute('data-size');
+                    setState({ selectedSize: size });
+                };
+            });
+
+            // Tab selector
+            document.getElementById('tab-selector').querySelectorAll('button').forEach(button => {
+                button.onclick = (e) => {
+                    const tab = e.currentTarget.getAttribute('data-tab');
+                    setState({ activeTab: tab });
+                };
+            });
+
+            // Thumbnail gallery
+            document.getElementById('thumbnail-gallery').querySelectorAll('button').forEach(button => {
+                button.onclick = (e) => {
+                    const img = e.currentTarget.getAttribute('data-img');
+                    setState({ mainImage: img });
+                };
+            });
+        }
+        
+        // --- 5. INITIAL RENDER ---
+        function render() {
+            renderHeader();
+            renderProductDetails();
+            renderFooter();
+        }
+
+        // Wait for the DOM to be fully loaded before running the initial render
+        window.onload = render;
+    </script>
+</body>
+</html>
